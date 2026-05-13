@@ -32,5 +32,19 @@ app.get('/price', async (req, res) => {
     res.status(500).json({ error: e.message });
   }
 });
-
+// Резолв ника в Steam ID64
+app.get('/resolve/:vanity', async (req, res) => {
+  try {
+    const url = `https://api.steampowered.com/ISteamUser/ResolveVanityURL/v1/?key=&vanityurl=${req.params.vanity}`;
+    const r = await fetch(url);
+    const data = await r.json();
+    if (data.response && data.response.steamid) {
+      res.json({ steamid: data.response.steamid });
+    } else {
+      res.status(404).json({ error: 'Not found' });
+    }
+  } catch(e) {
+    res.status(500).json({ error: e.message });
+  }
+});
 app.listen(process.env.PORT || 3000, () => console.log('CS2 Proxy running'));
